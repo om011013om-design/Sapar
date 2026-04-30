@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>معرض الخطوط - FontHub</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+    <!-- Framer Motion via GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+    <!-- خلفية متحركة -->
+    <div class="background-animation">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <div class="floating-particles"></div>
+    </div>
+
+    <!-- الهيدر -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">FontHub</div>
+            <nav class="nav">
+                <div id="user-section">
+                    <button id="login-btn" class="btn btn-primary">
+                        <i data-lucide="log-in"></i>
+                        تسجيل دخول
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main">
+        <div class="container">
+            <!-- العنوان الرئيسي -->
+            <section class="hero">
+                <h1 class="hero-title">معرض الخطوط</h1>
+                <p class="hero-subtitle">استكشف مجموعة حصرية من الخطوط العربية والإنجليزية المميزة</p>
+            </section>
+
+            <!-- البحث والفلترة -->
+            <section class="search-section">
+                <div class="search-container">
+                    <div class="search-box">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="search-input" placeholder="ابحث عن الخطوط...">
+                        <button id="clear-search" class="clear-btn">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">جميع الخطوط</button>
+                    <button class="filter-btn" data-filter="arabic">خطوط عربية</button>
+                    <button class="filter-btn" data-filter="english">خطوط إنجليزية</button>
+                    <button class="filter-btn" data-filter="free">مجاني</button>
+                </div>
+
+                <div class="advanced-filters">
+                    <button id="advanced-filter-toggle" class="advanced-toggle">
+                        <i data-lucide="filter"></i>
+                        فلترة متقدمة
+                        <i data-lucide="chevron-down" class="chevron"></i>
+                    </button>
+                    
+                    <div class="advanced-filter-panel">
+                        <div class="filter-row">
+                            <div class="filter-group">
+                                <label>نطاق السعر</label>
+                                <select id="price-filter">
+                                    <option value="all">جميع الأسعار</option>
+                                    <option value="free">مجاني</option>
+                                    <option value="under10">أقل من $10</option>
+                                    <option value="under25">أقل من $25</option>
+                                    <option value="over25">أكثر من $25</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label>ترتيب حسب</label>
+                                <select id="sort-filter">
+                                    <option value="newest">الأحدث</option>
+                                    <option value="name">الاسم</option>
+                                    <option value="price">السعر</option>
+                                    <option value="downloads">الأكثر تحميلاً</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <button id="reset-filters" class="btn btn-reset">إعادة تعيين</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- عداد النتائج -->
+            <div id="results-counter" class="results-counter">
+                <p>جاري التحميل...</p>
+            </div>
+
+            <!-- شبكة الخطوط -->
+            <section class="fonts-grid" id="fonts-grid">
+                <div class="loading-spinner">
+                    <div class="spinner"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- مودال معاينة الخط -->
+    <div id="font-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">اسم الخط</h2>
+                <button id="close-modal" class="close-btn">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="font-images">
+                    <div id="modal-images" class="image-gallery"></div>
+                </div>
+                
+                <div class="font-preview">
+                    <div class="preview-header">
+                        <i data-lucide="type"></i>
+                        <span>جرب النص بنفسك</span>
+                    </div>
+                    <textarea id="preview-text" placeholder="اكتب هنا لتجربة الخط...">نص تجريبي للخط العربي ABC 123</textarea>
+                    
+                    <div class="font-size-control">
+                        <label>حجم الخط:</label>
+                        <input type="range" id="font-size-slider" min="16" max="72" value="48">
+                        <span id="font-size-display">48px</span>
+                    </div>
+                    
+                    <div id="live-preview" class="live-preview">
+                        نص تجريبي للخط العربي ABC 123
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <div class="font-stats">
+                        <div class="stat">
+                            <span class="label">عدد التحميلات</span>
+                            <span id="modal-downloads" class="value">0</span>
+                        </div>
+                    </div>
+                    <button id="download-btn" class="btn btn-download">
+                        <i data-lucide="download"></i>
+                        <span id="download-text">تحميل مجاني</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- التنبيهات -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- سكريبت التكوين -->
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "your_firebase_api_key",
+            authDomain: "your_firebase_auth_domain",
+            projectId: "your_firebase_project_id",
+            storageBucket: "your_firebase_project_id.appspot.com",
+            messagingSenderId: "your_messaging_sender_id",
+            appId: "your_app_id"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const provider = new firebase.auth.GoogleAuthProvider();
+        
+        // Admin Email
+        const ADMIN_EMAIL = 'om011013om@gmail.com';
+        
+        // API Base URL
+        const API_URL = 'backend.php';
+    </script>
+    
+    <script src="script.js"></script>
+</body>
+</html>
